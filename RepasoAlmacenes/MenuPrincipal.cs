@@ -51,7 +51,9 @@ namespace RepasoAlmacenes
 
         private void usuariosToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Aquí se abriría la gestión de usuarios.", "Usuarios", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            FrmGestionUsuarios formularioGestion = new FrmGestionUsuarios(_usuario);
+            formularioGestion.MdiParent = this;
+            formularioGestion.Show();
         }
     }
 }

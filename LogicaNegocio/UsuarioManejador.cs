@@ -38,15 +38,17 @@ namespace LogicaNegocio
                         user.NombreUsuario = row["NombreUsuario"].ToString();
                         user.Email = row["Email"].ToString();
                     }
-
-                    Permisos permisos = new Permisos
+                    if (row["Nombre_Modulo"] != DBNull.Value)
                     {
-                        Nombre = row["Nombre_Modulo"].ToString(),
-                        PermisoEscritura = Convert.ToBoolean(row["Permiso_Escritura"]),
-                        PermisoLeerAbrir = Convert.ToBoolean(row["Permiso_Leer_Abrir"])
-                    };
+                        Permisos permisos = new Permisos
+                        {
+                            Nombre = row["Nombre_Modulo"].ToString(),
+                            PermisoEscritura = Convert.ToBoolean(row["Permiso_Escritura"]),
+                            PermisoLeerAbrir = Convert.ToBoolean(row["Permiso_Leer_Abrir"])
+                        };
 
-                    user.Permisos.Add(permisos);
+                        user.Permisos.Add(permisos);
+                    }
                 }
                 return (true, "Login exitoso.", user);
             }
@@ -54,6 +56,43 @@ namespace LogicaNegocio
             {
                 return (false, "Credenciales inválidas, verifica usuario y contraseña", null);
             }
+        }
+        // Método para obtener todos los usuarios y convertirlos a una Lista
+        public List<Usuario> ObtenerTodosLosUsuarios()
+        {
+            List<Usuario> listaUsuarios = new List<Usuario>();
+            DataSet ds = _usuarioAccesoDatos.ObtenerTodos();
+
+            if (ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+            {
+                foreach (DataRow row in ds.Tables[0].Rows)
+                {
+                    listaUsuarios.Add(new Usuario
+                    {
+                        Id = Convert.ToInt32(row["Id"]),
+                        NombreUsuario = row["NombreUsuario"].ToString(),
+                        Email = row["Email"].ToString()
+                    });
+                }
+            }
+            return listaUsuarios;
+        }
+        public string CrearUsuario(Usuario nuevoUsuario)
+        {
+            if (string.IsNullOrWhiteSpace(nuevoUsuario.NombreUsuario) || string.IsNullOrWhiteSpace(nuevoUsuario.Clave))
+            {
+                return "El nombre de usuario y la clave no pueden estar vacíos.";
+            }
+
+            return _usuarioAccesoDatos.Insertar(nuevoUsuario.NombreUsuario, nuevoUsuario.Clave, nuevoUsuario.Email);
+        }
+        public string EliminarUsuario(int idUsuario, string nombreUsuario)
+        {
+            if (nombreUsuario.Equals("admin", StringComparison.OrdinalIgnoreCase))
+            {
+                return "No se puede eliminar al usuario 'admin'.";
+            }
+            return _usuarioAccesoDatos.Eliminar(idUsuario);
         }
     }
 }

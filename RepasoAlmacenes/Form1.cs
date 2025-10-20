@@ -27,10 +27,11 @@ namespace RepasoAlmacenes
 
         private void btnIngresar_Click(object sender, EventArgs e)
         {
-            string usuario = txtUsuario.Text;
-            string clave = txtClave.Text;
+            string usuario = txtUsuario.Text.Trim();
+            string clave = txtClave.Text.Trim();
 
             var resultado = _usuarioManejador.ValidarLogin(usuario, clave);
+
             if (resultado.EsValido)
             {
                 MenuPrincipal menu = new MenuPrincipal(resultado.UsuarioEncontrado);

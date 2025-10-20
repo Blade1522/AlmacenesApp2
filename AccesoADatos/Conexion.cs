@@ -22,35 +22,48 @@ namespace AccesoADatos
             }
             _connectionString = settings.ConnectionString;
         }
-        public string Comando(string q)
+        // Pega este NUEVO método en tu clase 'Conexion.cs'
+        // Es una sobrecarga de 'Comando' que SÍ acepta parámetros
+        public string Comando(string q, params MySqlParameter[] parametros)
         {
             using (MySqlConnection con = new MySqlConnection(_connectionString))
             {
                 try
                 {
-                    using (MySqlCommand i = new MySqlCommand(q, con))
+                    using (MySqlCommand cmd = new MySqlCommand(q, con))
                     {
+                        // Añadimos los parámetros de forma segura
+                        if (parametros != null)
+                        {
+                            cmd.Parameters.AddRange(parametros);
+                        }
+
                         con.Open();
-                        int filaAfectada = i.ExecuteNonQuery();
+                        int filaAfectada = cmd.ExecuteNonQuery();
                         con.Close();
                         return $"Correcto, Filas afectadas: {filaAfectada}";
                     }
                 }
                 catch (Exception ex)
                 {
+                    // Devolvemos el error real
                     return $"Error en comando: {ex.Message}";
                 }
             }
         }
-        public DataSet Consultar(string q, string tabla)
+        // Pega este NUEVO método en tu clase Conexion
+        public DataSet Consultar(string q, string tabla, params MySqlParameter[] parametros)
         {
             DataSet dataSet = new DataSet();
             using (MySqlConnection con = new MySqlConnection(_connectionString))
             {
                 try
                 {
-                    using (MySqlDataAdapter da = new MySqlDataAdapter(q,con))
+                    using (MySqlDataAdapter da = new MySqlDataAdapter(q, con))
                     {
+                        // Añade los parámetros al comando de forma segura
+                        da.SelectCommand.Parameters.AddRange(parametros);
+
                         con.Open();
                         da.Fill(dataSet, tabla);
                         con.Close();
@@ -58,7 +71,8 @@ namespace AccesoADatos
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error en consulta: {ex.Message}");
+                    // Dejamos el error que modificamos antes para ver cualquier problema
+                    throw new Exception($"Error real de BD: {ex.Message}", ex);
                 }
                 return dataSet;
             }
